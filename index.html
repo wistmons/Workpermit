@@ -85,15 +85,15 @@ td:first-child{width:32px}
 #cbMenu .clr{color:#b00020}
 @media (max-width:700px){.page{width:100%;padding:10px}.cols,.grid3{grid-template-columns:1fr}.applicant-cols{grid-template-columns:1fr}.foot{position:static;margin-top:10px}}
 @media print{
- @page{size:A4 portrait;margin:0}
+ @page{size:A4 portrait;margin:6mm 0}   /* เว้นบน/ล่าง 6 มม. กันเครื่องพิมพ์/เบราว์เซอร์ตัดพื้นที่แล้วหน้าล้น */
  html,body{width:210mm;height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
  body{font-size:11px;line-height:1.28}
  .bar,.setup,.status,#cbBtn,#cbMenu{display:none!important}
  .page{
    display:block!important;position:relative!important;
-   box-sizing:border-box!important;width:210mm!important;height:295mm!important;max-height:295mm!important;min-height:0!important;
+   box-sizing:border-box!important;width:210mm!important;height:auto!important;max-height:none!important;min-height:min(274mm,calc(100vh - 3mm))!important;   /* สูงเท่าพื้นที่พิมพ์จริง ไม่ว่าเบราว์เซอร์/เครื่องพิมพ์จะเว้นขอบเท่าไร */
    margin:0!important;padding:8mm 10mm!important;
-   box-shadow:none!important;overflow:hidden!important;
+   box-shadow:none!important;overflow:visible!important;
    break-after:auto!important;page-break-after:auto!important;
  }
  section.page:nth-of-type(1),section.page:nth-of-type(2){
