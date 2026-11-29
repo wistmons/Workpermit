@@ -35,7 +35,7 @@ textarea{width:100%;resize:vertical;display:block;line-height:1.9}
 label.ck{display:inline-flex;gap:5px;align-items:flex-start;margin-right:10px}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px}
 .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:2px 8px}
-#specList{grid-auto-flow:column;grid-template-rows:repeat(6,auto)}   /* ข้อ 1–6 ซ้าย · 7–12 ขวา */
+#specList{grid-auto-flow:column;grid-template-rows:repeat(7,auto)}   /* ข้อ 1–7 ซ้าย · 8–14 ขวา */
 .note{font-size:11px;color:var(--muted)}
 table{width:100%;border-collapse:collapse;margin-top:4px}
 th,td{border:1px solid var(--line);padding:2px 3px;text-align:center}
@@ -386,7 +386,7 @@ if(CONFIG.people.length){
   CONFIG.groups = Object.assign({C42: CONFIG.people.filter(p=>p.unit===REQ_UNIT).map(p=>({name:p.name,id:p.id,pos:p.pos,unit:p.unit}))}, CONFIG.groups);
   CONFIG.groupDept.C42 = REQ_UNIT;
 }
-const SPEC = ["งานในที่อับอากาศ (SP-รวส.-007/F003)", "งานที่ทำให้เกิดความร้อน ประกายไฟ (SP-รวส.-007/F004)", "งานบนที่สูง/บ่อลึก (SP-รวส.-007/F005)", "งานเกี่ยวกับอุปกรณ์ ยก ย้าย ของขนาดใหญ่ (SP-รวส.-007/F006)", "งานนั่งร้าน (SP-รวส.-007/F007)", "งานระบบส่งกำลังไฟฟ้า เพื่อซ่อมและบำรุงรักษา (SP-รวส.-007/F008)", "งานที่ปฏิบัติงานใกล้สายส่งไฟฟ้าแรงสูง (SP-รวส.-007/F009)", "งานที่เกี่ยวข้องกับสารเคมีอันตราย (SP-รวส.-007/F010)", "งานควบคุม/สื่อสาร/คอมพิวเตอร์/ป้องกัน/มาตรวัด (SP-รวส.-007/F011)", "งานเกี่ยวกับการขุดเจาะ ลึกไม่ถึง 2 เมตร (SP-รวส.-007/F012)", "งานขุดเจาะ ลึกตั้งแต่ 2 เมตรขึ้นไป (SP-รวส.-007/F013)", "งานก่อสร้างที่มีเสาเข็มและกำแพงพืด (SP-รวส.-007/F014)"].map((t,i)=>`${i+1}. ${t}`);   /* 12 ประเภท ติ๊กได้ทุกข้อ */
+const SPEC = ["งานในที่อับอากาศ (SP-ISO-07 F02)", "งานที่ทำให้เกิดความร้อน ประกายไฟ (SP-ISO-07 F03)", "งานบนที่สูง/บ่อลึก (SP-ISO-07 F04)", "งานเกี่ยวกับอุปกรณ์ ยก ย้าย ของขนาดใหญ่ (SP-ISO-07 F05)", "งานนั่งร้าน (SP-ISO-07 F06)", "งานขอดับไฟเพื่อซ่อมและบำรุงรักษา (SP-ISO-07 F07)", "งานที่เกี่ยวกับไฟฟ้าแรงดันสูง (1 kV ขึ้นไป) (SP-ISO-07 F08)", "งานที่ปฏิบัติงานใกล้สายส่งไฟฟ้าแรงสูง (SP-ISO-07 F09)", "งานที่เกี่ยวข้องกับสารเคมีอันตราย (SP-ISO-07 F10)", "งานประดาน้ำ (SP-ISO-07 F11)", "งานเกี่ยวกับการขุดเจาะ ลึกไม่ถึง 2 เมตร (SP-ISO-07 F12)", "งานขุดเจาะ ลึกตั้งแต่ 2 เมตรขึ้นไป (SP-ISO-07 F13)", "งานก่อสร้างที่มีเสาเข็มและกำแพงพืด (SP-ISO-07 F14)", "งานเกี่ยวกับรังสี (SP-ISO-07 F15)"].map((t,i)=>`${i+1}. ${t}`);   /* 14 ประเภทตามแบบเดิม SP-ISO-07/F01 ติ๊กได้ทุกข้อ */
 const TOOLS = ["อุปกรณ์ยกของหนัก","เครื่องเชื่อมไฟฟ้า, แก๊ส","บันได นั่งร้าน รถกระเช้า","เครื่องตัดแก๊ส","อุปกรณ์ไฟฟ้าแรงสูง","หินเจียร, สว่านไฟฟ้า","อุปกรณ์ที่ใช้ลม"];
 const HAZ = ["คน / วัสดุ ตกจากที่สูง","ประกายไฟ / ความร้อน","กระแสไฟฟ้า","เครื่องจักร / เครื่องมือ / อุปกรณ์","สารมีพิษ / ฝุ่น / ฟูม / แก๊ส","สารกัดกร่อน","สารไวไฟ / ลุกไหม้ / ระเบิด"];
 const PPE = ["หมวกนิรภัย","รองเท้านิรภัย","แว่นตานิรภัย","ที่ครอบหู/ปลั๊กอุดหู","รองเท้าบู๊ทยาง","อุปกรณ์ป้องกันทางเดินหายใจ","ชุดป้องกันฝุ่น/สารเคมี","เสื้อกั๊กติดแถบสะท้อนแสง","ถุงมือผ้าเคลือบ/ถุงมือหนัง/ถุงมือยางป้องกันสารเคมี","อุปกรณ์ป้องกันการตกจากที่สูง เช่น เข็มขัดนิรภัย / เชือกช่วยชีวิต"];
@@ -395,7 +395,7 @@ const MEAS2 = ["เมื่อเสร็จงานข้าพเจ้า�
 
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 const ckList = (el, arr, pre) => el.innerHTML = arr.map((t,i)=>`<label class="ck"><input type="checkbox" data-k="${pre}${i}"> ${t}</label>`).join('<br>'.repeat(0));
-ckList($('#specList'), SPEC, 'sp12_'); ckList($('#toolList'), TOOLS, 'tool'); ckList($('#hazList'), HAZ, 'haz');
+ckList($('#specList'), SPEC, 'spec'); ckList($('#toolList'), TOOLS, 'tool'); ckList($('#hazList'), HAZ, 'haz');
 ckList($('#ppeList'), PPE, 'ppe'); ckList($('#measList'), MEAS1, 'm1_'); ckList($('#measList2'), MEAS2, 'm2_');
 $$('#measList label,#measList2 label').forEach(l=>l.style.display='flex');
 const NAME_OPTS = '<option value="">— ว่าง —</option>' + CONFIG.people.filter(p=>p.unit===REQ_UNIT).map(p=>`<option value="${p.name}">${p.name}</option>`).join('');
