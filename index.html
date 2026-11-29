@@ -86,15 +86,14 @@ td:first-child{width:32px}
 @media (max-width:700px){.page{width:100%;padding:10px}.cols,.grid3{grid-template-columns:1fr}.applicant-cols{grid-template-columns:1fr}.foot{position:static;margin-top:10px}}
 @media print{
  @page{size:A4 portrait;margin:0}
- html,body{width:210mm;margin:0!important;padding:0!important;background:#fff!important}
+ html,body{width:210mm;height:auto!important;margin:0!important;padding:0!important;background:#fff!important}
  body{font-size:11px;line-height:1.28}
  .bar,.setup,.status,#cbBtn,#cbMenu{display:none!important}
  .page{
    display:block!important;position:relative!important;
-   box-sizing:border-box!important;width:210mm!important;height:297mm!important;min-height:0!important;
+   box-sizing:border-box!important;width:210mm!important;height:295mm!important;max-height:295mm!important;min-height:0!important;
    margin:0!important;padding:8mm 10mm!important;
    box-shadow:none!important;overflow:hidden!important;
-   break-inside:avoid!important;page-break-inside:avoid!important;
    break-after:auto!important;page-break-after:auto!important;
  }
  section.page:nth-of-type(1),section.page:nth-of-type(2){
@@ -452,9 +451,9 @@ $('#selGroup').onchange = e => {
 };
 
 /* ควบคุมการสแตมป์วันที่และล้างข้อมูลเมื่อลบชื่อ (ปล่อยช่องวงเล็บ s10n-s14n ว่างไว้) */
-/* วันที่/เวลาผูกกับชื่อผู้ลงนาม: มีชื่อ → เติมค่าเริ่มต้น · ไม่มีชื่อหรือลบชื่อออก → ว่าง */
+/* วันที่ผูกกับชื่อผู้ลงนาม: มีชื่อ → เติมวันนี้ · ไม่มีชื่อหรือลบชื่อออก → วันที่/เวลาว่าง */
 const sigHad = {};
-const SIG_LINKED = { '13': {close_date:'today', close_time:'16:00'}, '14': {ok_date:'today', ok_time:'16:00'} };
+const SIG_LINKED = { '13': {close_date:'today', close_time:''}, '14': {ok_date:'today', ok_time:''} };   /* เวลา: ว่างไว้ ให้ผู้ใช้กรอกเอง */
 function updateAllSignatures(isLive) {
   ['10', '11', '12', '13', '14'].forEach(num => {
     const sigNameEl = $(`[data-k="s${num}n"]`);
@@ -603,6 +602,7 @@ function applyDefaults(force){
   if(!force && saved && !stale) return;
   const wd = $('[data-k="work_date"]'); if(wd && !wd.value) wd.value = today;
   Object.entries(DEF_TIMES).forEach(([k,v])=>setDefaultIfBlank(k, v));
+  $$('[data-k^="m1_"],[data-k^="m2_"]').forEach(e=>{ e.checked = true; });   /* ข้อ 8 ติ๊กทุกข้อ ยกเว้น "อื่นๆ เพิ่มเติม" */
   if(stale){                                       /* เปิดข้ามวัน: วันที่ที่ระบบเติมไว้เมื่อวานให้เปลี่ยนเป็นวันนี้ */
     ALL_DATES.forEach(k=>{ const e=$(`[data-k="${k}"]`); if(e && e.value===prev) e.value = today; });
     const [y,m,d] = prev.split('-').map(Number), oldTh = `${d}/${m}/${y+543}`;
