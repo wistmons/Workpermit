@@ -567,7 +567,7 @@ function clearJob(){
   const keep = /^(dept|group|place|unit|req_|cnt_egat|sup_|w\d+_)/;
   $$('[data-k]').forEach(e=>{ if(!keep.test(e.dataset.k)){ e.type==='checkbox'? e.checked=false : e.value=''; } });
   $$('[data-k]').forEach(e=>{ if(e.type==='date' || e.type==='time' || /^w\d+_date$/.test(e.dataset.k)) e.value=''; });
-  applyDefaults(true); updateSigns(); updateAllSignatures(false); document.dispatchEvent(new Event('input')); toast('ล้างช่องงานแล้ว');
+  applyDefaults(true, true); updateSigns(); updateAllSignatures(false); document.dispatchEvent(new Event('input')); toast('ล้างช่องงานแล้ว');
 }
 
 /* เก็บอัตโนมัติในเบราว์เซอร์นี้ */
@@ -593,15 +593,17 @@ function setDefaultIfBlank(key, value) {
 /* ค่าเริ่มต้น (แก้ไขได้ทุกช่อง): วันที่ = วันนี้ ที่ข้อ 4, 10, 12, 13, 14 · เวลา 08:00–16:00 ที่ข้อ 4 · เวลา 16:00 ที่ข้อ 13 และ 14 */
 const ALL_DATES = ['work_date','close_date','ok_date','s10d','s11d','s12d','s13d','s14d'];
 const DEF_TIMES = { t_from:'08:00', t_to:'16:00' };   /* ข้อ 13/14 เติมเมื่อเลือกผู้ลงนาม (ดู SIG_LINKED) */
-function applyDefaults(force){
+function applyDefaults(force, noDateTime){   /* noDateTime = true: ไม่เติมวันที่/เวลา (ใช้ตอนกดล้างช่องงาน) */
   const today = thaiTodayISO();
   let prev = '', saved = false;
   try{ prev = localStorage.getItem('wp_defday') || ''; saved = !!localStorage.getItem('wp_f01'); }catch(_){}
   const stale = prev && prev !== today;
   /* เปิดซ้ำในวันเดียวกัน: ไม่เติมทับช่องที่ผู้ใช้ลบหรือเว้นว่างไว้ */
   if(!force && saved && !stale) return;
-  const wd = $('[data-k="work_date"]'); if(wd && !wd.value) wd.value = today;
-  Object.entries(DEF_TIMES).forEach(([k,v])=>setDefaultIfBlank(k, v));
+  if(!noDateTime){
+    const wd = $('[data-k="work_date"]'); if(wd && !wd.value) wd.value = today;
+    Object.entries(DEF_TIMES).forEach(([k,v])=>setDefaultIfBlank(k, v));
+  }
   $$('[data-k^="m1_"],[data-k^="m2_"]').forEach(e=>{ e.checked = true; });   /* ข้อ 8 ติ๊กทุกข้อ ยกเว้น "อื่นๆ เพิ่มเติม" */
   if(stale){                                       /* เปิดข้ามวัน: วันที่ที่ระบบเติมไว้เมื่อวานให้เปลี่ยนเป็นวันนี้ */
     ALL_DATES.forEach(k=>{ const e=$(`[data-k="${k}"]`); if(e && e.value===prev) e.value = today; });
