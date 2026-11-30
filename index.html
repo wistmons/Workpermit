@@ -73,6 +73,8 @@ td:first-child{width:32px}
 .row.nw{flex-wrap:nowrap;white-space:nowrap;font-size:12px;gap:4px}
 .row.nw input[type=date]{flex:0 1 auto;width:102px}
 .tm{width:56px;text-align:center}
+.tm::placeholder{color:transparent;opacity:0}   /* ช่องเวลาว่าง: ไม่แสดง HH:MM ค้าง (แสดงเมื่อคลิกกรอก) */
+.tm:focus::placeholder{color:#888;opacity:1}
 .tm::placeholder{color:transparent;opacity:0}            /* ช่องเวลาว่าง: ไม่แสดง HH:MM ค้าง (ทั้งหน้าจอและตอนพิมพ์) */
 .tm:focus::placeholder{color:#888;opacity:1}   /* คลิกเข้าไปกรอกแล้วจึงแสดงตัวอย่างรูปแบบ */
 @media print{.tm::placeholder,.tm:focus::placeholder{color:transparent!important;opacity:0!important}}
