@@ -140,11 +140,9 @@ body.view-f01 #formF011Wrap{display:none}
 .t11 .sigline .sl input[type=text]{max-width:320px}
 .f11-ppe{display:flex;flex-wrap:wrap;gap:2px 12px;margin:2px 0}
 .t11.meas{table-layout:fixed;width:100%}
-/* ช่องติ๊ก ปฏิบัติ / ไม่เกี่ยวข้อง: มีกรอบสี่เหลี่ยมชัดเจน อยู่หน้าข้อความ ตรงกลางบรรทัด (พิมพ์แล้วกรอบไม่หาย) */
-.t11 td.c label.ck{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin:0 12px 0 0}
-.t11 input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:15px;height:15px;min-height:0;margin:0;padding:0;border:1.5px solid #222;border-radius:2px;background:#fff;display:inline-grid;place-content:center;cursor:pointer}
-.t11 input[type=checkbox]:checked::after{content:"✓";font-size:14px;line-height:1;font-weight:700;color:#111}
-.t11 input[type=checkbox]:focus-visible{outline:2px solid #1f4e79;outline-offset:1px}   /* คอลัมน์มาตรการกว้างพอ ไม่บีบเป็นแถวแคบ */
+/* ช่องติ๊ก ปฏิบัติ / ไม่เกี่ยวข้อง: ใช้ช่องติ๊กมาตรฐานสีฟ้าเหมือนช่องอื่นในฟอร์ม จัดให้อยู่กึ่งกลางบรรทัดข้อความ */
+.t11 td.c label.ck{display:inline-flex;align-items:center;gap:4px;white-space:nowrap;margin:0 12px 0 0}
+.t11 input[type=checkbox]{appearance:auto;-webkit-appearance:checkbox;width:auto;height:auto;min-height:0;margin:0;padding:0;border:0;background:none;cursor:pointer}   /* คอลัมน์มาตรการกว้างพอ ไม่บีบเป็นแถวแคบ */
 .sigline .sl input.tm{flex:0 0 auto;width:56px}   /* ช่องเวลาในแถวลงชื่อ ไม่ให้ยืดเต็มบรรทัด */
 @media print{
   .tm::placeholder,.tm:focus::placeholder{color:transparent!important;opacity:0!important}
