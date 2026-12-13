@@ -127,6 +127,54 @@ input[type=date].empty:not(:focus)::-webkit-datetime-edit,input[type=date].empty
   input[type=date].empty::-webkit-datetime-edit,input[type=date].empty::-webkit-date-and-time-value{opacity:0}
   input[type=date]::-webkit-calendar-picker-indicator{display:none}
 }
+/* ===== แท็บแบบฟอร์ม + F011 ===== */
+.bar .tab{background:rgba(255,255,255,.25);color:#fff}
+.bar .tab.on{background:#ffd54a;color:#111;font-weight:600}
+body.view-f011 #formF01Wrap{display:none}
+body.view-f01 #formXWrap{display:none}
+body.view-f01 #formF011Wrap{display:none}
+.t11 td,.t11 th{text-align:left;vertical-align:top;padding:4px 6px}
+.t11 th{background:#d9d9d9;width:86px;text-align:center;vertical-align:middle}
+.t11 td.c{width:210px;white-space:nowrap}
+.bar11{background:#d9d9d9;padding:3px 6px;margin:8px 0 0;font-size:13px}
+.t11 .sigline .sl input[type=text]{max-width:320px}
+.f11-ppe{display:flex;flex-wrap:wrap;gap:2px 12px;margin:2px 0}
+.t11.meas{table-layout:fixed;width:100%}
+/* ช่องติ๊ก ปฏิบัติ / ไม่เกี่ยวข้อง: มีกรอบสี่เหลี่ยมชัดเจน อยู่หน้าข้อความ ตรงกลางบรรทัด (พิมพ์แล้วกรอบไม่หาย) */
+.t11 td.c label.ck{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin:0 12px 0 0}
+.t11 input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:15px;height:15px;min-height:0;margin:0;padding:0;border:1.5px solid #222;border-radius:2px;background:#fff;display:inline-grid;place-content:center;cursor:pointer}
+.t11 input[type=checkbox]:checked::after{content:"✓";font-size:14px;line-height:1;font-weight:700;color:#111}
+.t11 input[type=checkbox]:focus-visible{outline:2px solid #1f4e79;outline-offset:1px}   /* คอลัมน์มาตรการกว้างพอ ไม่บีบเป็นแถวแคบ */
+.sigline .sl input.tm{flex:0 0 auto;width:56px}   /* ช่องเวลาในแถวลงชื่อ ไม่ให้ยืดเต็มบรรทัด */
+@media print{
+  .tm::placeholder,.tm:focus::placeholder{color:transparent!important;opacity:0!important}
+  body.view-f011 #formF01Wrap{display:none!important}
+  body.view-f01 #formF011Wrap{display:none!important}
+  #formF011Wrap section.page{break-after:auto!important;page-break-after:auto!important}
+  .t11 td,.t11 th{padding:2px 5px}
+}
+/* ===== แท็บ 2: ชุดงานเฉพาะอย่าง = SP-รวส.-007/F002 (2 หน้า) + F011 (1 หน้า) ===== */
+.only-x{display:none}
+body.view-f011 .only-x{display:inline}
+body.view-f011 .only-f01{display:none}
+body.view-f011 #specList,body.view-f01 #specListX{display:none}
+#specListX{grid-auto-flow:column;grid-template-rows:repeat(6,auto)}   /* ข้อ 1–6 ซ้าย · 7–12 ขวา */
+.page.xp{padding-bottom:24mm}   /* เว้นที่ให้แถวบอกหน้า ไม่ให้ซ้อนกับบรรทัดสุดท้าย */
+.foot.f3{display:grid;grid-template-columns:1fr 1fr 1fr;border:1px solid var(--line);text-align:center;color:#111;font-size:11px}
+.foot.f3 span{padding:2px 4px}.foot.f3 span+span{border-left:1px solid var(--line)}
+@media print{
+ .page.xp{font-size:10px;line-height:1.2;padding:6mm 9mm 16mm!important}
+ .xp h1{font-size:13px;margin-top:0}
+ .xp h2{font-size:10.5px;margin:3px 0 1px;line-height:1.2}
+ .xp .row{gap:1px 8px;margin:0}
+ .xp .box{padding:2px 5px}
+ .xp .grid2,.xp .grid3{gap:0 6px}
+ .xp .note{font-size:9px}
+ .xp table{font-size:9.5px}
+ .xp td input,.xp th{font-size:9.5px!important;line-height:1.15}
+ .xp .sign{margin:3px 0 4px}
+ .page.xp .foot.f3{font-size:9px}
+}
 /* ===== หน้าเข้าสู่ระบบด้วยรหัสพนักงาน ===== */
 body.locked > *:not(#gate):not(script):not(datalist){visibility:hidden}
 #gate{position:fixed;inset:0;z-index:99999;background:#e6e8eb;display:flex;align-items:center;justify-content:center;padding:16px}
@@ -140,7 +188,7 @@ body.locked > *:not(#gate):not(script):not(datalist){visibility:hidden}
 @media print{#gate{display:none}}
 </style>
 </head>
-<body class="locked">
+<body class="locked view-f01">
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
  <div class="gbox">
   <h2 id="gateT">เข้าสู่ระบบ</h2>
@@ -152,6 +200,8 @@ body.locked > *:not(#gate):not(script):not(datalist){visibility:hidden}
 </div>
 
 <div class="bar">
+ <button class="tab on" data-form="f01" onclick="showForm('f01')">📄 Work Permit</button>
+ <button class="tab" data-form="f011" onclick="showForm('f011')">📄 งานเฉพาะอย่าง (F002 + F011)</button>
  <button onclick="saveData()">💾 บันทึกไฟล์</button>
  <button onclick="document.getElementById('f').click()">⤵ โหลดไฟล์</button>
  <button onclick="clearJob()">🧹 ล้างเฉพาะช่องงาน</button>
@@ -173,11 +223,12 @@ body.locked > *:not(#gate):not(script):not(datalist){visibility:hidden}
  <span class="note">กรอกในช่องเส้นประได้เลย · เลือกหน่วยงาน กรุ๊ปทำงาน และสถานที่ด้านบน ระบบจะเติมรายชื่อให้อัตโนมัติ (C42 = เลือกรายชื่อเองในข้อ 9) · หรือพิมพ์/เลือกชื่อในช่องผู้ขอ ผู้ควบคุมงาน และตารางข้อ 9 · วันที่เติมเป็นวันนี้ · เสร็จแล้วกด พิมพ์ / บันทึก PDF</span>
 </div>
 
+<div id="formF01Wrap">
 <!-- ================= หน้า 1 ================= -->
 <section class="page">
  <div class="row" style="justify-content:space-between">
   <span>หมายเลข Work permit <input type="text" class="w-m" data-k="wp_owner"> - <input type="text" class="w-s" data-k="wp_year"> / <input type="text" class="w-s" data-k="wp_no"></span>
-  <span>หน่วยงาน <input type="text" class="w-m" data-k="unit" data-dept></span>
+  <span class="only-f01">หน่วยงาน <input type="text" class="w-m" data-k="unit" data-dept></span>
  </div>
  <div class="note">(ออกเลขโดยผู้อนุญาตเข้าทำงานเจ้าของพื้นที่) หน่วยงานเจ้าของพื้นที่ · ปี · ลำดับ</div>
  <h1>แบบขออนุญาตเข้าทำงานในพื้นที่ควบคุม/พื้นที่หวงห้าม (Work permit)</h1>
@@ -256,7 +307,7 @@ body.locked > *:not(#gate):not(script):not(datalist){visibility:hidden}
  <div id="measList2"></div>
  <div class="row"><label class="ck"><input type="checkbox" data-k="meas_other_ck"> มาตรการด้านความปลอดภัยอื่นๆ เพิ่มเติม :</label> <input type="text" data-k="meas_other" style="flex:1"></div>
 
- <h2>9. รายชื่อผู้ปฏิบัติงานที่ขออนุญาตเข้าพื้นที่ควบคุม/พื้นที่หวงห้าม</h2>
+ <h2>9. รายชื่อผู้ปฏิบัติงานที่ขออนุญาตเข้าพื้นที่ควบคุม/พื้นที่หวงห้าม <span class="note only-x">(กรณีที่ผู้ปฏิบัติงานมากกว่า 6 คนให้ลงเพิ่มในตารางแนบท้าย 9.1)</span></h2>
  <table id="workersTable">
   <colgroup>
    <col style="width:5%"><col style="width:29%"><col style="width:11%">
@@ -308,7 +359,14 @@ body.locked > *:not(#gate):not(script):not(datalist){visibility:hidden}
  <p class="note" style="margin-top:6px"><b>การเก็บเอกสารหลังปฏิบัติงาน</b> ต้นฉบับ : เก็บที่หน่วยงานผู้อนุญาตเข้าทำงานเจ้าของพื้นที่</p>
  <div class="foot"><span>SP-ISO-07/F01 (หน้า3/3)</span><span>หน่วยงาน <span class="u" data-mirror="unit">………</span></span></div>
 </section>
+</div>
+<div id="formXWrap">
+<section class="page xp xp1"><div class="fit"></div><div class="foot f3"><span>SP-รวส.-007/F002</span><span>(หน้า1/3)</span><span>รองผู้ว่าการปฏิบัติการระบบส่ง</span></div></section>
+<section class="page xp xp2"><div class="fit"></div><div class="foot f3"><span>SP-รวส.-007/F002</span><span>(หน้า2/3)</span><span>รองผู้ว่าการปฏิบัติการระบบส่ง</span></div></section>
+</div>
+<div id="formF011Wrap"></div>
 
+<datalist id="f11s4"></datalist>
 <datalist id="people"></datalist>
 <datalist id="owners"></datalist>
 <datalist id="reqpeople"></datalist>
@@ -415,6 +473,43 @@ $('#workers').innerHTML = Array.from({length:ROWS},(_,i)=>`<tr><td>${i+1}</td>`+
     return `<td><input type="text" data-k="w${i}_${c}"></td>`;
   }
 }).join('')+'</tr>').join('');
+
+/* ===== แบบฟอร์ม F011: งานควบคุม/สื่อสาร/คอมพิวเตอร์/ป้องกัน/มาตรวัด ===== */
+const F11_MEAS = ["มีขั้นตอนการปฏิบัติงานทุกขั้นตอนตั้งแต่เริ่มจนเสร็จงาน และอธิบายให้ผู้ร่วมงานทราบ","ต้องได้รับคำยืนยันจากเจ้าของสถานที่ก่อนทำงาน","ต้องปฏิบัติตามกฎความปลอดภัยหรือกฎเฉพาะงาน ที่กำหนดไว้ในมาตรฐานงานบำรุงรักษาของอุปกรณ์แต่ละชนิดและการใช้อุปกรณ์คุ้มครองความปลอดภัยส่วนบุคคล","แขวน Tag สำหรับงานบำรุงรักษา","มีหัวหน้างานหรือ Safety Inspector คอยดูแลการปฏิบัติงานให้เป็นไปตามลำดับขั้นตอนโดยเคร่งครัด","หลังการปฏิบัติงานเสร็จ ได้ตรวจสอบอุปกรณ์ที่บำรุงรักษาให้อยู่ในสภาพพร้อมใช้งาน"];
+const F11_PPE = ["อุปกรณ์ป้องกันศีรษะ","อุปกรณ์ป้องกันตา","ถุงมือหนัง","รองเท้านิรภัย","อุปกรณ์ป้องกันการตกจากที่สูง เช่น เข็มขัดนิรภัย / เชือกช่วยชีวิต"];
+const F11_TYPES = ["งานระบบควบคุม","งานระบบสื่อสาร","งานระบบคอมพิวเตอร์","งานระบบป้องกันและมาตรวัด"];
+function buildF011(){
+  const tm = k => `<input type="text" class="tm" inputmode="numeric" maxlength="5" placeholder="HH:MM" autocomplete="off" aria-label="เวลา 24 ชั่วโมง" data-k="${k}">`;
+  const dt = (k, c) => `<input type="date" ${c?`class="${c}" `:''}data-k="${k}" aria-label="วันที่">`;
+  const sg = (n, list, role, extra) => `<div class="sign sigline" style="margin-top:6px"><div class="sl">ลงชื่อ <input type="text" data-k="f11_s${n}">${role?` <span>${role}</span>`:''}</div><div class="sl d">( <input type="text" data-k="f11_s${n}n" data-list="${list}"> ) ${dt('f11_s'+n+'d','signature-date')}${extra||''}</div></div>`;
+  const meas = F11_MEAS.map((t,i)=>`<tr><td>${i+1}. ${t}</td><td class="c"><label class="ck"><input type="checkbox" data-k="f11_m${i}_y"> ปฏิบัติ</label><label class="ck"><input type="checkbox" data-k="f11_m${i}_n"> ไม่เกี่ยวข้อง</label></td></tr>`).join('');
+  const ppe = F11_PPE.map((t,i)=>`<label class="ck"><input type="checkbox" data-k="f11_ppe${i}"> ${t}</label>`).join('');
+  const types = F11_TYPES.map((t,i)=>`<label class="ck"><input type="checkbox" data-k="f11_t${i}"> ${t}</label>`).join('');
+  $('#formF011Wrap').innerHTML = `<section class="page f11" id="formF011">
+ <h1 style="text-align:left">แบบฟอร์มขออนุญาตงานเฉพาะอย่าง :</h1>
+ <div class="row">${types}</div>
+ <div class="row">อ้างอิงหมายเลข ในพื้นที่ควบคุม/พื้นที่หวงห้าม work permit ที่ขออนุญาต <input type="text" data-k="f11_wp_owner" style="width:90px"> - <input type="text" data-k="f11_wp_year" style="width:48px"> / <input type="text" data-k="f11_wp_no" style="width:48px"></div>
+ <table class="t11 meas"><colgroup><col style="width:68%"><col style="width:32%"></colgroup><thead><tr><th style="width:auto">มาตรการความปลอดภัย</th><th style="width:210px">การปฏิบัติตามมาตรการ</th></tr></thead><tbody>${meas}</tbody></table>
+ <div style="margin-top:6px">ต้องสวมใส่อุปกรณ์คุ้มครองความปลอดภัยส่วนบุคคล ที่เหมาะสมกับลักษณะงาน ดังนี้ :</div>
+ <div class="f11-ppe">${ppe}<label class="ck"><input type="checkbox" data-k="f11_ppe_ck"> อื่นๆ</label><input type="text" data-k="f11_ppe_other" style="flex:1;min-width:160px"></div>
+ <h2 class="bar11">หารือมาตรการความปลอดภัย และลงนามก่อนปฏิบัติงาน</h2>
+ <table class="t11"><tbody>
+  <tr><th>ผู้ขออนุญาต</th><td>ข้าพเจ้าได้แจ้งรายละเอียด และกำหนดมาตรการความปลอดภัยสำหรับปฏิบัติงานนี้ จึงขออนุญาตปฏิบัติงาน
+   <div class="row nw" style="margin-top:3px">วันที่ ${dt('f11_date')} ตั้งแต่ เวลา ${tm('f11_t_from')} น. ถึง เวลา ${tm('f11_t_to')} น.</div>${sg(1,'reqpeople')}</td></tr>
+  <tr><th>ผู้ควบคุมงาน</th><td>ข้าพเจ้าได้ตรวจสอบมาตรการความปลอดภัยตามที่กำหนด และตรวจสอบพื้นที่ ก่อนเริ่มงาน แล้ว พิจารณาเห็นว่ามีความปลอดภัยที่จะปฏิบัติงานได้และจะดำเนินการควบคุมงานให้เป็นไปตามมาตรการความปลอดภัยที่ได้กำหนดไว้รวมถึงบันทึกผลการปฏิบัติตามมาตรการที่กำหนดขึ้น${sg(2,'people')}</td></tr>
+  <tr><th>ผู้อนุญาต</th><td>ข้าพเจ้าได้ตรวจสอบรายการข้างต้นด้วยตนเองและพิจารณาเห็นว่ามีความปลอดภัยเพียงพอที่จะปฏิบัติงานได้${sg(3,'owners','',` เวลา ${tm('f11_s3t')} น.`)}</td></tr>
+ </tbody></table>
+ <div class="cols sign-top" style="margin-top:8px">
+  <div class="box sign-box"><h2>ขอแจ้งปิดงาน</h2>
+   <div class="row nw">แล้วเสร็จเมื่อ ${dt('f11_close_date')} เวลา ${tm('f11_close_time')} น.</div><div>และได้จัดสถานที่ทำงานให้มีสภาพเรียบร้อยแล้ว</div>${sg(4,'f11s4','ผู้ขออนุญาต หรือผู้ควบคุมงาน')}</div>
+  <div class="box sign-box"><h2>การพิจารณาปิดงาน</h2>
+   <div class="row nw">พิจารณาปิดงานให้เมื่อ ${dt('f11_ok_date')} เวลา ${tm('f11_ok_time')} น.</div>${sg(5,'owners','ผู้อนุญาตเข้าทำงานเจ้าของพื้นที่')}</div>
+ </div>
+ <p class="note" style="margin-top:6px"><b>การเก็บเอกสารหลังปฏิบัติงาน</b> ต้นฉบับ : เก็บที่หน่วยงานผู้อนุญาตเข้าทำงานเจ้าของพื้นที่<br>การขออนุญาตครั้งละไม่เกิน 1 วัน : แนบไว้กับ work permit ตลอดเวลา</p>
+ <div class="foot"><span>SP-รวส.-007/F011 (หน้า1)</span><span>รองผู้ว่าการปฏิบัติการระบบส่ง</span></div>
+</section>`;
+}
+buildF011();
 
 const fill = (sel, arr, ph) => sel.innerHTML = `<option value="">${ph}</option>` + arr.map(a=>`<option>${a}</option>`).join('');
 fill($('#selDept'), CONFIG.depts, '— ทั้งหมด —'); fill($('#selPlace'), CONFIG.places, '— เลือก —');
@@ -704,6 +799,84 @@ function refreshDateEmpty(){ $$('input[type=date]').forEach(e=>e.classList.toggl
 window.addEventListener('beforeprint', refreshDateEmpty);
 setInterval(refreshDateEmpty, 500);   /* กันกรณีระบบเติม/ล้างค่าโดยไม่มี event */
 refreshDateEmpty();
+
+/* ===== F011: สลับแท็บ · เติมข้อมูลจากฟอร์มหลัก · วันที่ผูกกับชื่อผู้ลงนาม ===== */
+const f11Had = {};
+function showForm(v){
+  document.body.classList.toggle('view-f011', v==='f011'); document.body.classList.toggle('view-f01', v!=='f011');
+  layout(v==='f011' ? 'x' : 'f01');
+  $$('.bar .tab').forEach(b=>b.classList.toggle('on', b.dataset.form===v));
+  try{ localStorage.setItem('wp_view', v); }catch(_){}
+  if(v==='f011') f11Prefill();
+  window.scrollTo(0,0);
+}
+function f11Prefill(){      /* เติมเฉพาะช่องที่ยังว่าง จากข้อมูลในฟอร์ม Work Permit */
+  const g = k => (($(`[data-k="${k}"]`)||{}).value||'').trim();
+  const put = (k,v) => { const e=$(`[data-k="${k}"]`); if(e && !e.value && v) e.value=v; };
+  put('f11_wp_owner',g('wp_owner')); put('f11_wp_year',g('wp_year')); put('f11_wp_no',g('wp_no'));
+  put('f11_date',g('work_date')); put('f11_t_from',g('t_from')); put('f11_t_to',g('t_to'));
+  put('f11_s1n', g('s10n')||g('req_name')); put('f11_s2n', g('s11n')||g('sup_name')); put('f11_s3n', g('s12n'));
+  updateF11(true); document.dispatchEvent(new Event('input'));
+}
+function updateF11(isLive){
+  const v = k => (($(`[data-k="${k}"]`)||{}).value||'').trim();
+  const dl = $('#f11s4'); if(dl) dl.innerHTML = [...new Set([v('f11_s1n'),v('f11_s2n')].filter(Boolean))].map(n=>`<option value="${n}">ผู้ขออนุญาต / ผู้ควบคุมงาน</option>`).join('');
+  const LINK = {3:{f11_s3t:''}, 4:{f11_close_date:'today', f11_close_time:''}, 5:{f11_ok_date:'today', f11_ok_time:''}};
+  [1,2,3,4,5].forEach(n=>{
+    const has = !!v(`f11_s${n}n`), de = $(`[data-k="f11_s${n}d"]`);
+    if(!has){ if(de && de.value) setVal(`f11_s${n}d`,''); }
+    else if(isLive && de && !de.value) setVal(`f11_s${n}d`, thaiTodayISO());
+    const lk = LINK[n];
+    if(lk){
+      if(has && !f11Had[n] && isLive) Object.entries(lk).forEach(([k,x])=>{ const e=$(`[data-k="${k}"]`); if(e && !e.value && x) e.value = (x==='today' ? thaiTodayISO() : x); });
+      if(!has && f11Had[n]) Object.keys(lk).forEach(k=>setVal(k,''));
+    }
+    f11Had[n] = has;
+  });
+}
+document.addEventListener('change', e => {      /* ปฏิบัติ / ไม่เกี่ยวข้อง เลือกได้อย่างใดอย่างหนึ่ง */
+  const m = e.target.dataset && e.target.dataset.k && e.target.dataset.k.match(/^f11_m(\d)_(y|n)$/);
+  if(m && e.target.checked){ const o=$(`[data-k="f11_m${m[1]}_${m[2]==='y'?'n':'y'}"]`); if(o) o.checked=false; }
+});
+document.addEventListener('input', () => updateF11(true)); document.addEventListener('change', () => updateF11(true));
+updateF11(false);
+/* ----- แท็บ 2: รายการข้อ 2 แบบ 12 ข้อ (SP-รวส.-007/F003–F014) + ย้ายหัวข้อไปจัดหน้าแบบ F002 ----- */
+const SPEC_X = ['งานในที่อับอากาศ (SP-รวส.-007/F003)','งานที่ทำให้เกิดความร้อน ประกายไฟ (SP-รวส.-007/F004)','งานบนที่สูง/บ่อลึก (SP-รวส.-007/F005)','งานเกี่ยวกับอุปกรณ์ ยก ย้าย ของขนาดใหญ่ (SP-รวส.-007/F006)','งานนั่งร้าน (SP-รวส.-007/F007)','งานระบบส่งกำลังไฟฟ้า เพื่อซ่อมและบำรุงรักษา (SP-รวส.-007/F008)','งานที่ปฏิบัติงานใกล้สายส่งไฟฟ้าแรงสูง (SP-รวส.-007/F009)','งานที่เกี่ยวข้องกับสารเคมีอันตราย (SP-รวส.-007/F010)','งานควบคุม/สื่อสาร/คอมพิวเตอร์/ป้องกัน/มาตรวัด (SP-รวส.-007/F011)','งานเกี่ยวกับการขุดเจาะ ลึกไม่ถึง 2 เมตร (SP-รวส.-007/F012)','งานขุดเจาะ ลึกตั้งแต่ 2 เมตรขึ้นไป (SP-รวส.-007/F013)','งานก่อสร้างที่มีเสาเข็มและกำแพงพืด (SP-รวส.-007/F014)'].map((t,i)=>`${i+1}. ${t}`);
+$('#specList').insertAdjacentHTML('afterend','<div class="grid2" id="specListX"></div>');
+ckList($('#specListX'), SPEC_X, 'sp12_');
+const SEC = {};
+(function groupSecs(){
+  const wrap = (name, nodes) => { if(!nodes.length) return; const w=document.createElement('div'); w.className='sec'; w.dataset.sec=name; nodes[0].parentNode.insertBefore(w,nodes[0]); nodes.forEach(n=>w.appendChild(n)); SEC[name]=w; };
+  const [p1,p2,p3] = $$('#formF01Wrap > section.page');
+  [p1,p2].forEach(pg=>{
+    const groups=[{name:'hdr',nodes:[]}]; 
+    [...pg.children].forEach(c=>{ if(c.classList.contains('foot')) return; if(c.tagName==='H2') groups.push({name:'s'+parseInt(c.textContent),nodes:[c]}); else groups[groups.length-1].nodes.push(c); });
+    groups.forEach(g=>wrap(g.name,g.nodes));
+  });
+  const k=[...p3.children].filter(c=>!c.classList.contains('foot'));
+  ['p10_11','s12','p13_14','keep'].forEach((n,i)=>{ if(k[i]) wrap(n,[k[i]]); });
+})();
+function layout(v){
+  const put = (pg, names) => { const host=pg.querySelector(':scope > .fit'), foot=pg.querySelector(':scope > .foot'); names.forEach(n=>{ if(!SEC[n]) return; host ? host.appendChild(SEC[n]) : pg.insertBefore(SEC[n], foot); }); };
+  if(v==='x'){ const [x1,x2]=$$('#formXWrap > section.page'); put(x1,['hdr','s1','s2','s3','s4','s5','s6','s7']); put(x2,['s8','s9','p10_11','s12','p13_14','keep']); }
+  else { const [p1,p2,p3]=$$('#formF01Wrap > section.page'); put(p1,['hdr','s1','s2','s3','s4','s5','s6']); put(p2,['s7','s8','s9']); put(p3,['p10_11','s12','p13_14','keep']); }
+}
+const mqPrint = matchMedia('print');
+function fitX(){
+  const probe=document.createElement('div');
+  probe.style.cssText='position:absolute;visibility:hidden;height:'+(mqPrint.matches?'min(274mm,calc(100vh - 3mm))':'274mm');
+  document.body.appendChild(probe); const full=probe.getBoundingClientRect().height; probe.remove();
+  $$('#formXWrap > section.page').forEach(pg=>{
+    const fit=pg.querySelector(':scope > .fit'); if(!fit || pg.offsetParent===null) return;
+    fit.style.zoom='';
+    const cs=getComputedStyle(pg), avail=full-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+    for(let i=0;i<3;i++){ const hgt=fit.getBoundingClientRect().height; if(hgt<=avail) break; fit.style.zoom=((parseFloat(fit.style.zoom)||1)*avail/hgt*0.99).toFixed(3); }
+  });
+}
+function resetFitX(){ $$('#formXWrap .fit').forEach(f=>{ f.style.zoom=''; }); }
+mqPrint.addEventListener('change', e=>{ e.matches ? fitX() : resetFitX(); });
+addEventListener('beforeprint', fitX); addEventListener('afterprint', resetFitX);
+try{ if(localStorage.getItem('wp_view')==='f011') showForm('f011'); }catch(_){}
 </script>
 </body>
 </html>
