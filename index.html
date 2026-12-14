@@ -153,6 +153,13 @@ body.view-f01 #formF011Wrap{display:none}
 }
 /* ===== แท็บ 2: ชุดงานเฉพาะอย่าง = SP-รวส.-007/F002 (2 หน้า) + F011 (1 หน้า) ===== */
 .only-x{display:none}
+#tmMenu{position:fixed;display:none;z-index:22;background:#fff;color:#111;border:1px solid var(--line);border-radius:8px;box-shadow:0 4px 16px rgba(0,0,0,.28);padding:8px 10px;max-width:calc(100vw - 8px)}
+#tmMenu b{display:block;font-size:12px;margin:2px 0 3px}
+#tmMenu .tmg{display:grid;grid-template-columns:repeat(6,34px);gap:3px}
+#tmMenu .tmg button,#tmMenu .tmf button{font:inherit;font-size:13px;border:1px solid #bbb;border-radius:5px;background:#f6f7f9;color:#111;padding:4px 0;cursor:pointer}
+#tmMenu .tmg button.on{background:#1f4e79;border-color:#1f4e79;color:#fff}
+#tmMenu .tmf{display:flex;gap:8px;justify-content:flex-end;margin-top:8px}#tmMenu .tmf button{padding:4px 12px}
+@media print{#tmMenu{display:none!important}}
 body.view-f011 .only-x{display:inline}
 body.view-f011 .only-f01{display:none}
 body.view-f011 #specList,body.view-f01 #specListX{display:none}
@@ -665,6 +672,7 @@ function clearJob(){
   const keep = /^(dept|group|place|unit|req_|cnt_egat|sup_|w\d+_)/;
   $$('[data-k]').forEach(e=>{ if(!keep.test(e.dataset.k)){ e.type==='checkbox'? e.checked=false : e.value=''; } });
   $$('[data-k]').forEach(e=>{ if(e.type==='date' || e.type==='time' || /^w\d+_date$/.test(e.dataset.k)) e.value=''; });
+  Object.keys(xState).forEach(k=>delete xState[k]);
   applyDefaults(true, true); updateSigns(); updateAllSignatures(false); document.dispatchEvent(new Event('input')); toast('ล้างช่องงานแล้ว');
 }
 
@@ -721,7 +729,7 @@ const normTime = s => {
   return String(hh).padStart(2,'0')+':'+String(mm).padStart(2,'0');
 };
 document.addEventListener('input', e => { const t=e.target; if(t.classList && t.classList.contains('tm')){ const f=fmtTime(t.value); if(f!==t.value) t.value=f; } });
-document.addEventListener('focusout', e => { const t=e.target; if(t.classList && t.classList.contains('tm')){ const n=normTime(t.value); if(n!==t.value){ t.value=n; document.dispatchEvent(new Event('input')); } } });
+document.addEventListener('focusout', e => { const t=e.target; if(t.classList && t.classList.contains('tm')){ const n=normTime(t.value); if(n!==t.value){ t.value=n; t.dispatchEvent(new Event('input',{bubbles:true})); } } });
 $$('.tm').forEach(e => e.value = normTime(e.value));
 mirror();
 updateAllSignatures(false);
@@ -803,6 +811,7 @@ const f11Had = {};
 function showForm(v){
   document.body.classList.toggle('view-f011', v==='f011'); document.body.classList.toggle('view-f01', v!=='f011');
   layout(v==='f011' ? 'x' : 'f01');
+  if(v==='f011') enterX(); else leaveX();
   $$('.bar .tab').forEach(b=>b.classList.toggle('on', b.dataset.form===v));
   try{ localStorage.setItem('wp_view', v); }catch(_){}
   if(v==='f011') f11Prefill();
@@ -814,6 +823,7 @@ function f11Prefill(){      /* เติมเฉพาะช่องที่�
   put('f11_wp_owner',g('wp_owner')); put('f11_wp_year',g('wp_year')); put('f11_wp_no',g('wp_no'));
   put('f11_date',g('work_date')); put('f11_t_from',g('t_from')); put('f11_t_to',g('t_to'));
   put('f11_s1n', g('s10n')||g('req_name')); put('f11_s2n', g('s11n')||g('sup_name')); put('f11_s3n', g('s12n'));
+  reconcilePairs();
   updateF11(true); document.dispatchEvent(new Event('input'));
 }
 function updateF11(isLive){
@@ -859,6 +869,71 @@ function layout(v){
   if(v==='x'){ const [x1,x2]=$$('#formXWrap > section.page'); put(x1,['hdr','s1','s2','s3','s4','s5','s6','s7']); put(x2,['s8','s9','p10_11','s12','p13_14','keep']); }
   else { const [p1,p2,p3]=$$('#formF01Wrap > section.page'); put(p1,['hdr','s1','s2','s3','s4','s5','s6']); put(p2,['s7','s8','s9']); put(p3,['p10_11','s12','p13_14','keep']); }
 }
+/* ===== แท็บงานเฉพาะอย่าง: ช่องที่เป็นข้อมูลเดียวกันในหน้า F002 และ F011 (แก้ที่ไหน อีกที่เปลี่ยนตาม) ===== */
+const PAIRS = [['work_date','f11_date'],['t_from','f11_t_from'],['t_to','f11_t_to'],
+  ['wp_owner','f11_wp_owner'],['wp_year','f11_wp_year'],['wp_no','f11_wp_no'],
+  ['s10n','f11_s1n'],['s11n','f11_s2n'],['s12n','f11_s3n'],['s13n','f11_s4n'],['s14n','f11_s5n'],
+  ['s10d','f11_s1d'],['s11d','f11_s2d'],['s12d','f11_s3d'],['s13d','f11_s4d'],['s14d','f11_s5d'],
+  ['close_date','f11_close_date'],['close_time','f11_close_time'],['ok_date','f11_ok_date'],['ok_time','f11_ok_time']];
+const PAIR = {}; PAIRS.forEach(([a,b])=>{ PAIR[a]=b; PAIR[b]=a; });
+function reconcilePairs(){          /* เข้าแท็บ: ช่องไหนว่าง ให้เติมจากอีกฝั่ง */
+  PAIRS.forEach(([a,b])=>{ const A=$(`[data-k="${a}"]`), B=$(`[data-k="${b}"]`); if(!A||!B) return; if(A.value && !B.value) B.value=A.value; else if(B.value && !A.value) A.value=B.value; });
+}
+function pairSync(e){
+  const k = e.target && e.target.dataset && e.target.dataset.k; if(!k || !PAIR[k]) return;
+  const o = $(`[data-k="${PAIR[k]}"]`); if(!o || o.value===e.target.value) return;
+  o.value = e.target.value;
+  document.dispatchEvent(new Event('input'));
+}
+document.addEventListener('input', pairSync); document.addEventListener('change', pairSync);
+
+/* ค่าเริ่มต้นเฉพาะแท็บงานเฉพาะอย่าง: วันที่ = วันนี้ · เวลาปิดงานข้อ 13, 14 = 16:00 (แก้ไข/ลบได้ · กลับแท็บแรกแล้วคืนเป็นว่างถ้าไม่ได้แก้) */
+const X_DEFS = { close_time:'16:00', ok_time:'16:00' }, xState = {};
+function enterX(){
+  const wd = $('[data-k="work_date"]'); if(wd && !wd.value && xState.work_date!=='user') wd.value = thaiTodayISO();
+  Object.entries(X_DEFS).forEach(([k,v])=>{ const e=$(`[data-k="${k}"]`); if(e && !e.value && xState[k]!=='user'){ e.value=v; xState[k]='auto'; } });
+}
+function leaveX(){ Object.entries(X_DEFS).forEach(([k,v])=>{ const e=$(`[data-k="${k}"]`); if(e && xState[k]==='auto' && e.value===v) e.value=''; }); }
+['input','change'].forEach(ev=>document.addEventListener(ev, e=>{
+  const k = e.target && e.target.dataset && e.target.dataset.k; if(!k) return;
+  const kk = (k in X_DEFS || k==='work_date') ? k : (PAIR[k] in X_DEFS || PAIR[k]==='work_date') ? PAIR[k] : null;
+  if(kk) xState[kk] = 'user';
+}));
+
+/* ตัวเลือกเวลา (แตะแล้วเลือกชั่วโมง/นาที) ใช้ในแท็บงานเฉพาะอย่าง · ยังพิมพ์หรือลบเองได้ */
+const tmMenu = document.createElement('div'); tmMenu.id='tmMenu';
+tmMenu.innerHTML = '<b>ชั่วโมง</b><div class="tmg" id="tmH"></div><b style="margin-top:6px">นาที</b><div class="tmg" id="tmM"></div><div class="tmf"><button type="button" data-a="clr">ล้างช่อง</button><button type="button" data-a="ok">ตกลง</button></div>';
+document.body.appendChild(tmMenu);
+let tmT = null; const pad2 = n => String(n).padStart(2,'0');
+const inX = () => document.body.classList.contains('view-f011');
+function tmBuild(){
+  const cur = normTime(tmT.value), [ch,cm] = cur ? cur.split(':') : ['',''];
+  $('#tmH').innerHTML = Array.from({length:24},(_,i)=>`<button type="button" data-h="${pad2(i)}"${pad2(i)===ch?' class="on"':''}>${pad2(i)}</button>`).join('');
+  $('#tmM').innerHTML = Array.from({length:12},(_,i)=>`<button type="button" data-m="${pad2(i*5)}"${pad2(i*5)===cm?' class="on"':''}>${pad2(i*5)}</button>`).join('');
+}
+function tmOpen(t){
+  tmT = t; tmBuild(); tmMenu.style.display='block';
+  const r = t.getBoundingClientRect(), w = tmMenu.offsetWidth, hh = tmMenu.offsetHeight;
+  tmMenu.style.left = Math.max(4, Math.min(r.left, innerWidth - w - 4)) + 'px';
+  tmMenu.style.top = ((r.bottom + 4 + hh > innerHeight && r.top > hh + 8) ? r.top - hh - 4 : r.bottom + 4) + 'px';
+}
+function tmClose(){ tmMenu.style.display='none'; tmT=null; }
+function tmSet(v){ tmT.value=v; tmT.dispatchEvent(new Event('input',{bubbles:true})); }
+tmMenu.addEventListener('mousedown', e=>e.preventDefault());
+tmMenu.addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b || !tmT) return;
+  const cur = normTime(tmT.value), [ch,cm] = cur ? cur.split(':') : ['08','00'];
+  if(b.dataset.a==='clr'){ tmSet(''); tmClose(); return; }
+  if(b.dataset.a==='ok'){ tmClose(); return; }
+  if(b.dataset.h){ tmSet(`${b.dataset.h}:${cm}`); tmBuild(); return; }
+  if(b.dataset.m){ tmSet(`${ch}:${b.dataset.m}`); tmClose(); }
+});
+document.addEventListener('click', e=>{ const t=e.target; if(t.classList && t.classList.contains('tm') && inX()){ tmOpen(t); } else if(!e.composedPath().includes(tmMenu)) tmClose(); });   /* composedPath: ปุ่มที่ถูกสร้างใหม่แล้วยังนับว่าอยู่ในเมนู */
+document.addEventListener('input', e=>{ if(tmT && e.target===tmT) tmBuild(); });
+document.addEventListener('focusin', e=>{ if(tmT && e.target!==tmT) tmClose(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' || e.key==='Enter') tmClose(); });
+addEventListener('scroll', tmClose, true);
+
 const mqPrint = matchMedia('print');
 function fitX(){
   const probe=document.createElement('div');
