@@ -643,7 +643,7 @@ document.addEventListener('click', e=>{
 });
 document.addEventListener('input', e=>{ if(isCb(e.target) && !cbPick){ cbT=e.target; cbPlaceBtn(cbT); cbOpen(cbT, cbT.value); } });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape') cbClose(); else if(e.key==='ArrowDown' && isCb(e.target)){ e.preventDefault(); cbOpen(e.target); } });
-addEventListener('scroll', ()=>{ cbClose(); if(cbT && document.activeElement===cbT) cbPlaceBtn(cbT); else cbBtn.style.display='none'; }, true);
+addEventListener('scroll', e=>{ if(cbMenu.contains(e.target)) return; cbClose(); if(cbT && document.activeElement===cbT) cbPlaceBtn(cbT); else cbBtn.style.display='none'; }, true);   /* เลื่อนรายชื่อในเมนูเองต้องไม่ปิดเมนู */
 addEventListener('resize', cbClose);
 refreshLists();
 const thaiToday = () => { const d=new Date(); return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()+543}`; };
@@ -822,7 +822,7 @@ function f11Prefill(){      /* เติมเฉพาะช่องที่�
   const put = (k,v) => { const e=$(`[data-k="${k}"]`); if(e && !e.value && v) e.value=v; };
   put('f11_wp_owner',g('wp_owner')); put('f11_wp_year',g('wp_year')); put('f11_wp_no',g('wp_no'));
   put('f11_date',g('work_date')); put('f11_t_from',g('t_from')); put('f11_t_to',g('t_to'));
-  put('f11_s1n', g('s10n')||g('req_name')); put('f11_s2n', g('s11n')||g('sup_name')); put('f11_s3n', g('s12n'));
+  put('f11_s1n', g('s10n')||g('req_name')); put('f11_s2n', g('s11n')||g('sup_name')); put('f11_s3n', g('s14n')||g('s12n'));
   reconcilePairs();
   updateF11(true); document.dispatchEvent(new Event('input'));
 }
@@ -870,20 +870,22 @@ function layout(v){
   else { const [p1,p2,p3]=$$('#formF01Wrap > section.page'); put(p1,['hdr','s1','s2','s3','s4','s5','s6']); put(p2,['s7','s8','s9']); put(p3,['p10_11','s12','p13_14','keep']); }
 }
 /* ===== แท็บงานเฉพาะอย่าง: ช่องที่เป็นข้อมูลเดียวกันในหน้า F002 และ F011 (แก้ที่ไหน อีกที่เปลี่ยนตาม) ===== */
-const PAIRS = [['work_date','f11_date'],['t_from','f11_t_from'],['t_to','f11_t_to'],
+const GROUPS = [['work_date','f11_date'],['t_from','f11_t_from'],['t_to','f11_t_to'],
   ['wp_owner','f11_wp_owner'],['wp_year','f11_wp_year'],['wp_no','f11_wp_no'],
-  ['s10n','f11_s1n'],['s11n','f11_s2n'],['s12n','f11_s3n'],['s13n','f11_s4n'],['s14n','f11_s5n'],
+  ['s10n','f11_s1n'],['s11n','f11_s2n'],['s13n','f11_s4n'],
+  ['s14n','f11_s3n','f11_s5n'],            /* เจ้าของพื้นที่: ข้อ 14 = ผู้อนุญาต (หารือฯ) = การพิจารณาปิดงาน */
   ['s10d','f11_s1d'],['s11d','f11_s2d'],['s12d','f11_s3d'],['s13d','f11_s4d'],['s14d','f11_s5d'],
   ['close_date','f11_close_date'],['close_time','f11_close_time'],['ok_date','f11_ok_date'],['ok_time','f11_ok_time']];
-const PAIR = {}; PAIRS.forEach(([a,b])=>{ PAIR[a]=b; PAIR[b]=a; });
-function reconcilePairs(){          /* เข้าแท็บ: ช่องไหนว่าง ให้เติมจากอีกฝั่ง */
-  PAIRS.forEach(([a,b])=>{ const A=$(`[data-k="${a}"]`), B=$(`[data-k="${b}"]`); if(!A||!B) return; if(A.value && !B.value) B.value=A.value; else if(B.value && !A.value) A.value=B.value; });
+GROUPS[9].force = true;                    /* ชื่อเจ้าของพื้นที่ ต้องเป็นชื่อเดียวกันเสมอ */
+const GROUP = {}; GROUPS.forEach(g=>g.forEach(k=>{ GROUP[k]=g; }));
+function reconcilePairs(){          /* เข้าแท็บ: ช่องไหนว่าง ให้เติมจากช่องอื่นในกลุ่ม (กลุ่มเจ้าของพื้นที่ปรับให้เหมือนกันทั้งหมด) */
+  GROUPS.forEach(g=>{ const els=g.map(k=>$(`[data-k="${k}"]`)).filter(Boolean), src=els.find(e=>e.value); if(!src) return; els.forEach(e=>{ if(!e.value || (g.force && e!==src)) e.value=src.value; }); });
 }
 function pairSync(e){
-  const k = e.target && e.target.dataset && e.target.dataset.k; if(!k || !PAIR[k]) return;
-  const o = $(`[data-k="${PAIR[k]}"]`); if(!o || o.value===e.target.value) return;
-  o.value = e.target.value;
-  document.dispatchEvent(new Event('input'));
+  const k = e.target && e.target.dataset && e.target.dataset.k; if(!k || !GROUP[k]) return;
+  let changed = false;
+  GROUP[k].forEach(o=>{ if(o===k) return; const el=$(`[data-k="${o}"]`); if(el && el.value!==e.target.value){ el.value=e.target.value; changed=true; } });
+  if(changed) document.dispatchEvent(new Event('input'));
 }
 document.addEventListener('input', pairSync); document.addEventListener('change', pairSync);
 
@@ -896,7 +898,7 @@ function enterX(){
 function leaveX(){ Object.entries(X_DEFS).forEach(([k,v])=>{ const e=$(`[data-k="${k}"]`); if(e && xState[k]==='auto' && e.value===v) e.value=''; }); }
 ['input','change'].forEach(ev=>document.addEventListener(ev, e=>{
   const k = e.target && e.target.dataset && e.target.dataset.k; if(!k) return;
-  const kk = (k in X_DEFS || k==='work_date') ? k : (PAIR[k] in X_DEFS || PAIR[k]==='work_date') ? PAIR[k] : null;
+  const kk = (GROUP[k]||[k]).find(x => x in X_DEFS || x==='work_date');
   if(kk) xState[kk] = 'user';
 }));
 
@@ -932,7 +934,7 @@ document.addEventListener('click', e=>{ const t=e.target; if(t.classList && t.cl
 document.addEventListener('input', e=>{ if(tmT && e.target===tmT) tmBuild(); });
 document.addEventListener('focusin', e=>{ if(tmT && e.target!==tmT) tmClose(); });
 document.addEventListener('keydown', e=>{ if(e.key==='Escape' || e.key==='Enter') tmClose(); });
-addEventListener('scroll', tmClose, true);
+addEventListener('scroll', e=>{ if(!tmMenu.contains(e.target)) tmClose(); }, true);
 
 const mqPrint = matchMedia('print');
 function fitX(){
